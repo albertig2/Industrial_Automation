@@ -1,6 +1,7 @@
 
 import time
 import matplotlib.pyplot as plt
+import roboticstoolbox as rtb
 from DobotTCP import Dobot
 
 import calibrate
@@ -8,7 +9,9 @@ import camera
 import config
 import pick_and_place
 import robot_model
+import safety
 import suction
+import trajectory
 import vision
 
 
@@ -47,7 +50,7 @@ def main():
             raise SystemExit(f"Found {len(cubes_mm)} cubes, expected {config.N_BLOCKS}")
 
         # Pick and place: flange heights, the cup is LG below the flange
-        z_pick = config.Z_TABLE + config.BLOCK_H + config.LG                 # cup on top of the block
+        z_pick = config.Z_TABLE + config.BLOCK_H + config.LG - config.PRESS_DEPTH   # cup pressed into the block top
         targets = []
         for i, (x, y) in enumerate(cubes_mm):
             z_place = config.Z_TABLE + (i + 1) * config.BLOCK_H + config.PLACE_GAP + config.LG
@@ -55,9 +58,19 @@ def main():
             print(f"Block {i}: pick ({x:.0f}, {y:.0f}, {z_pick:.0f}) -> place z = {z_place:.0f}")
         if input("Move now? [y/N] ").strip().lower() != "y":
             return
+        # Home is in another arm configuration, so move_j from there can flip the arm. Go to a safe ready
+        # pose first with a fixed MovJ; every move_j / move_l after this is checked and starts from ready
+        errors = safety.check_pose(model, config.Q_READY)
+        if errors:
+            raise SystemExit(f"Q_READY is not safe: {errors}")
+        ready = "joint={" + ",".join(map(str, config.Q_READY)) + "}"
+        check(robot.MovJ(ready), "Ready")
         for pick, place in targets:
             pick_and_place.pick_and_place(robot, model, pick, place)
 
+        # Back the same way: above the stack -> ready (checked) -> home (the fixed MovJ)
+        safety.check_path(model, rtb.jtraj(trajectory.get_angles(robot), config.Q_READY, 50).q)
+        check(robot.MovJ(ready), "Ready")
         check(robot.MovJ(home), "Home")
     finally:
         suction.set_vacuum(robot, False, config.USE_TOOL, config.VACUUM)   # never leave the vacuum on
