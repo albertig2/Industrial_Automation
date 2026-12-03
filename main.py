@@ -1,4 +1,6 @@
 
+import argparse
+import os
 import time
 import matplotlib.pyplot as plt
 import roboticstoolbox as rtb
@@ -22,7 +24,22 @@ def check(result, label=""):
     return err
 
 
+def get_H(recalibrate):
+    """Use calibration.json unless --recalibrate is given or the file is missing."""
+    if not recalibrate and os.path.exists(calibrate.CALIBRATION_FILE):
+        print(f"Using {calibrate.CALIBRATION_FILE} (run with --recalibrate for a new one)")
+        return calibrate.load_calibration()
+    image = camera.take_picture("calibration")
+    p_pix, p_mm = calibrate.get_calibration_points(image)
+    return calibrate.calibrate(p_pix, p_mm)                 # also saves calibration.json
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--recalibrate", action="store_true",
+                        help="take a new calibration photo instead of using calibration.json")
+    args = parser.parse_args()
+
     model = robot_model.model()                          # kinematic model, built once
     robot = Dobot(ip=config.ROBOT_IP, port=config.PORT)
     robot.Connect()
@@ -37,9 +54,7 @@ def main():
         check(robot.MovJ(home), "Home")                      # arm out of the photo
 
         # Calibration
-        image = camera.take_picture("calibration")
-        p_pix, p_mm = calibrate.get_calibration_points(image)
-        H = calibrate.calibrate(p_pix, p_mm)
+        H = get_H(args.recalibrate)
 
         # Cube detection
         camera.take_picture("scene")

@@ -52,6 +52,9 @@ DT = 0.05            # s between checked points (with the speeds below: 1.5 deg 
 JOINT_SPEED = 30     # deg/s, average speed of the joint that moves the most
 LINEAR_SPEED = 40    # mm/s, average speed of the suction cup in a straight move
 MAX_STEP = 5.0       # deg, largest joint change between two points (more = the arm would flip)
+WAYPOINT_STEP = 5.0  # deg: a checked point is sent to the robot (one MovJ / MovL) each time the joints have moved this much
+CP_RATE = 50         # blending between the sent points, 0-100 (0 = the arm stops exactly at every point)
+MAX_WAYPOINTS = 60   # refuse a move with more sent points (the robot's queue length is not documented)
 
 
 # ---- Camera ----
