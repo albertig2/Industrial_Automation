@@ -9,7 +9,7 @@ def take_picture(picture_name):
         raise RuntimeError("Could not open webcam")
 
     # Let the camera warm up (auto-exposure needs a few frames)
-    for _ in range(1):
+    for _ in range(config.CAM_WARMUP):
         cap.read()
 
     ret, frame = cap.read()

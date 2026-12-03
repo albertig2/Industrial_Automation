@@ -7,6 +7,7 @@ import calibrate
 import camera
 import config
 import pick_and_place
+import robot_model
 import suction
 import vision
 
@@ -19,6 +20,7 @@ def check(result, label=""):
 
 
 def main():
+    model = robot_model.model()                          # kinematic model, built once
     robot = Dobot(ip=config.ROBOT_IP, port=config.PORT)
     robot.Connect()
     if robot.connection is None:
@@ -54,7 +56,7 @@ def main():
         if input("Move now? [y/N] ").strip().lower() != "y":
             return
         for pick, place in targets:
-            pick_and_place.pick_and_place(robot, pick, place)
+            pick_and_place.pick_and_place(robot, model, pick, place)
 
         check(robot.MovJ(home), "Home")
     finally:
