@@ -25,3 +25,5 @@ def take_picture(picture_name):
     cv2.imshow("Captured image", frame)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
+
+    return frame

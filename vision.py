@@ -19,6 +19,8 @@ def find_cubes(image_file):
         if math.isclose(blob.circularity, np.pi/4, abs_tol=0.1):
             cubes.append(blob.centroid)
     print(cubes)
+    if not cubes:
+        return cubes
 
     full_image.disp(title="full_image")
     u, v = zip(*cubes)                         # [(u, v), ...] -> (u1, u2, ...), (v1, v2, ...)
@@ -27,8 +29,7 @@ def find_cubes(image_file):
     for i, (x, y) in enumerate(cubes):         # optional: number each cube
         plt.text(x + 10, y - 10, str(i), color="red", fontsize=12)
     
-    cubes_mm = calibrate.pixel_to_robot(cubes)
-    return cubes_mm
+    return cubes
 
 if __name__ == "__main__":
     find_cubes("shapes.jpg")

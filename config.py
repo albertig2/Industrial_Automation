@@ -9,7 +9,7 @@ L1, L2, L3, L4, L5, L6 = 167, 86, 189, 160, 101, 65 # Dimensions (mm)
 LG = 70                      # measured: flange face to end of suction cup (mm)
 
 # ---- Robot ----
-SPEED = 50
+SPEED = 20                   # % speed factor, keep low while testing
 
 # ---- Safety limits (PLACE HOLDERS) ----
 Q_MIN = np.array([-180, -90, -140, -140, -150, -180])   # degrees
@@ -37,7 +37,7 @@ STACK_XY = [-200, 200]
 # ---- Vaccum ----
 USE_TOOL = True     # vacuum on the tool flange output
 VACUUM = 1          # which output switches the vacuum
-TRAVEL_Z = 170         # flange height while travelling (mm)
+TRAVEL_Z = 220         # flange height while travelling (mm): the carried block clears a 2-block stack
 PICK_DELAY = 1.0       # s to let the cup grip
 RELEASE_DELAY = 0.3    # s to let go
 

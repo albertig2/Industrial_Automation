@@ -34,6 +34,7 @@ def check_pose(model, q_deg):
     P = robot_model.positions(model, np.radians(q_deg))
     return errors + is_safe(P)
 
+
 def check_path(model, path_deg):
     """Check every point of a trajectory before sending any of it."""
     for k, q in enumerate(path_deg):
